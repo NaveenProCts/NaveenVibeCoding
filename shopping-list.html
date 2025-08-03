@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping To-Do List</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding-top: 50px;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #item-input {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        #item-input:focus {
+            outline: none;
+            border-color: #4a90e2;
+        }
+
+        #date-input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            font-family: inherit;
+            color: #555;
+        }
+
+        #date-input:focus {
+            outline: none;
+            border-color: #4a90e2;
+        }
+
+        #add-btn {
+            padding: 10px 20px;
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+
+        #add-btn:hover {
+            background-color: #357abd;
+        }
+
+        #shopping-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        #shopping-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 5px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        #shopping-list li:last-child {
+            border-bottom: none;
+        }
+
+        #shopping-list li:hover {
+            background-color: #f9f9f9;
+        }
+
+        .item-content {
+            flex-grow: 1;
+            margin-right: 10px;
+        }
+
+        .item-text {
+            /* Main item text */
+        }
+
+        .due-date {
+            display: block;
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        #shopping-list li.completed .item-text {
+            text-decoration: line-through;
+            color: #aaa;
+        }
+
+        #shopping-list li.completed .due-date {
+            text-decoration: none;
+            color: #bbb;
+        }
+
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 12px;
+            opacity: 0; /* Initially hidden */
+            transition: opacity 0.3s ease;
+        }
+
+        #shopping-list li:hover .delete-btn {
+            opacity: 1; /* Show on hover */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Shopping List</h1>
+        <div class="input-area">
+            <input type="text" id="item-input" placeholder="e.g., Milk, Bread, Eggs...">
+            <input type="date" id="date-input">
+            <button id="add-btn">Add Item</button>
+        </div>
+        <ul id="shopping-list">
+            <!-- Shopping items will be added here by JavaScript -->
+        </ul>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const itemInput = document.getElementById('item-input');
+            const dateInput = document.getElementById('date-input');
+            const addButton = document.getElementById('add-btn');
+            const shoppingList = document.getElementById('shopping-list');
+
+            // Function to add a new item
+            function addItem() {
+                const itemText = itemInput.value.trim();
+                const dueDateValue = dateInput.value;
+
+                if (itemText === '') {
+                    alert('Please enter an item.');
+                    return;
+                }
+
+                // Create list item
+                const li = document.createElement('li');
+
+                // Store the raw date value in a data attribute for saving
+                if (dueDateValue) {
+                    li.dataset.dueDate = dueDateValue;
+                }
+
+                // Create a container for the text and date
+                const itemContent = document.createElement('div');
+                itemContent.className = 'item-content';
+
+                // Create span for the text
+                const itemSpan = document.createElement('span');
+                itemSpan.className = 'item-text';
+                itemSpan.textContent = itemText;
+                itemContent.appendChild(itemSpan);
+
+                // If a due date is selected, add it
+                if (dueDateValue) {
+                    const dueDateSpan = document.createElement('span');
+                    dueDateSpan.className = 'due-date';
+                    // Use a more robust date formatting method
+                    const date = new Date(dueDateValue);
+                    const formattedDate = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(date);
+                    dueDateSpan.textContent = `Due: ${formattedDate}`;
+                    itemContent.appendChild(dueDateSpan);
+                }
+
+                // Create delete button
+                const deleteButton = document.createElement('button');
+                deleteButton.textContent = 'Delete';
+                deleteButton.className = 'delete-btn';
+
+                // Append content and button to the list item
+                li.appendChild(itemContent);
+                li.appendChild(deleteButton);
+
+                // Append list item to the shopping list
+                shoppingList.appendChild(li);
+
+                // Clear the input fields and focus the main one
+                itemInput.value = '';
+                dateInput.value = '';
+                itemInput.focus();
+
+                // Save the updated list to localStorage
+                saveItems();
+            }
+
+            // Event listener for the add button
+            addButton.addEventListener('click', addItem);
+
+            // Event listener for the 'Enter' key in the input field
+            itemInput.addEventListener('keypress', (event) => {
+                if (event.key === 'Enter') {
+                    addItem();
+                }
+            });
+
+            // Use event delegation for clicks on the list for efficiency
+            shoppingList.addEventListener('click', (event) => {
+                const target = event.target;
+                const listItem = target.closest('li');
+
+                if (!listItem) return; // Exit if click was not inside a list item
+
+                // Check if a delete button was clicked
+                if (target.classList.contains('delete-btn')) {
+                    shoppingList.removeChild(listItem);
+                }
+                // Otherwise, toggle the completed state on the list item
+                else {
+                    listItem.classList.toggle('completed');
+                }
+                // Save the changes
+                saveItems();
+            });
+
+            // Function to save all items to localStorage
+            function saveItems() {
+                const items = [];
+                document.querySelectorAll('#shopping-list li').forEach(li => {
+                    const item = {
+                        text: li.querySelector('.item-text').textContent,
+                        dueDate: li.dataset.dueDate || null,
+                        completed: li.classList.contains('completed')
+                    };
+                    items.push(item);
+                });
+                localStorage.setItem('shoppingListItems', JSON.stringify(items));
+            }
+
+            // Function to load items from localStorage on page load
+            function loadItems() {
+                const storedItems = JSON.parse(localStorage.getItem('shoppingListItems'));
+
+                if (storedItems) {
+                    storedItems.forEach(item => {
+                        // Create the list item element from the stored data
+                        const li = document.createElement('li');
+                        if (item.completed) {
+                            li.classList.add('completed');
+                        }
+                        if (item.dueDate) {
+                            li.dataset.dueDate = item.dueDate;
+                        }
+
+                        const itemContent = document.createElement('div');
+                        itemContent.className = 'item-content';
+
+                        const itemSpan = document.createElement('span');
+                        itemSpan.className = 'item-text';
+                        itemSpan.textContent = item.text;
+                        itemContent.appendChild(itemSpan);
+
+                        if (item.dueDate) {
+                            const dueDateSpan = document.createElement('span');
+                            dueDateSpan.className = 'due-date';
+                            const date = new Date(item.dueDate);
+                            const formattedDate = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(date);
+                            dueDateSpan.textContent = `Due: ${formattedDate}`;
+                            itemContent.appendChild(dueDateSpan);
+                        }
+
+                        const deleteButton = document.createElement('button');
+                        deleteButton.textContent = 'Delete';
+                        deleteButton.className = 'delete-btn';
+
+                        li.appendChild(itemContent);
+                        li.appendChild(deleteButton);
+                        shoppingList.appendChild(li);
+                    });
+                }
+            }
+
+            // Load existing items when the page is ready
+            loadItems();
+        });
+    </script>
+</body>
+</html>
